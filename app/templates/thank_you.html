@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Thank You - Community Development Center{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 text-center">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-5">
+                <div class="mb-4">
+                    <i class="fas fa-check-circle text-success" style="font-size: 4rem;"></i>
+                </div>
+                
+                <h1 class="display-4 text-success mb-4">Thank You!</h1>
+                
+                <p class="lead mb-4">
+                    Your survey has been successfully submitted. We greatly appreciate your participation 
+                    in helping us understand the needs of our community.
+                </p>
+                
+                <div class="bg-light rounded p-4 mb-4">
+                    <h5 class="text-primary mb-3">
+                        <i class="fas fa-info-circle me-2"></i>
+                        What Happens Next?
+                    </h5>
+                    <div class="row text-start">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <i class="fas fa-database text-primary me-2"></i>
+                                <strong>Data Analysis:</strong> Your responses will be analyzed along with others to identify community trends and needs.
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-chart-line text-success me-2"></i>
+                                <strong>Insights Generation:</strong> We'll create visualizations and reports to understand service priorities.
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <i class="fas fa-handshake text-info me-2"></i>
+                                <strong>Program Development:</strong> Based on the data, we'll develop targeted programs to meet community needs.
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-phone text-warning me-2"></i>
+                                <strong>Follow-up:</strong> If you provided contact information, we may reach out about relevant services.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-3 mb-4">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Return Home
+                    </a>
+                    <a href="{{ url_for('dashboard.dashboard_home') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        View Dashboard
+                    </a>
+                </div>
+                
+                <div class="border-top pt-4">
+                    <h6 class="text-muted mb-3">Stay Connected</h6>
+                    <p class="text-muted mb-3">
+                        Follow our progress and see how your input is making a difference in our community.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="#" class="btn btn-outline-secondary btn-sm">
+                            <i class="fab fa-facebook me-1"></i>
+                            Facebook
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary btn-sm">
+                            <i class="fab fa-twitter me-1"></i>
+                            Twitter
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-envelope me-1"></i>
+                            Newsletter
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="text-primary mb-3">
+                        <i class="fas fa-users me-2"></i>
+                        Community Impact
+                    </h6>
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="mb-2">
+                                <i class="fas fa-clipboard-list text-primary fa-2x"></i>
+                            </div>
+                            <h6>Surveys Collected</h6>
+                            <p class="text-muted mb-0" id="survey-count">Loading...</p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-2">
+                                <i class="fas fa-chart-bar text-success fa-2x"></i>
+                            </div>
+                            <h6>Data Points</h6>
+                            <p class="text-muted mb-0" id="data-points">Loading...</p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-2">
+                                <i class="fas fa-handshake text-info fa-2x"></i>
+                            </div>
+                            <h6>Services Identified</h6>
+                            <p class="text-muted mb-0">10+</p>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="mb-2">
+                                <i class="fas fa-heart text-danger fa-2x"></i>
+                            </div>
+                            <h6>Communities Served</h6>
+                            <p class="text-muted mb-0">Growing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load summary statistics
+fetch('/api/stats/summary')
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('survey-count').textContent = data.total_responses || '0';
+        document.getElementById('data-points').textContent = (data.total_beneficiaries * 20) || '0';
+    })
+    .catch(error => {
+        console.log('Could not load statistics:', error);
+        document.getElementById('survey-count').textContent = '0';
+        document.getElementById('data-points').textContent = '0';
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,739 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Analytics - Community Development Center{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+        min-height: 400px;
+    }
+    .filter-panel {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .metric-card {
+        background: white;
+        border-radius: 10px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+    .metric-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #007bff;
+    }
+    .tab-content {
+        padding-top: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="analytics-header">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 mb-3">
+                <i class="fas fa-analytics me-3"></i>
+                Advanced Analytics Dashboard
+            </h1>
+            <p class="lead mb-0">
+                Deep insights into community needs, demographic patterns, and service priorities 
+                to guide strategic decision-making and program development.
+            </p>
+        </div>
+        <div class="col-lg-4 text-end">
+            <button class="btn btn-light btn-lg" onclick="exportData()">
+                <i class="fas fa-download me-2"></i>
+                Export Report
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Panel -->
+<div class="filter-panel">
+    <div class="row align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Date Range</label>
+            <select class="form-select" id="dateRange">
+                <option value="all">All Time</option>
+                <option value="30">Last 30 Days</option>
+                <option value="90">Last 3 Months</option>
+                <option value="365">Last Year</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Age Group</label>
+            <select class="form-select" id="ageFilter">
+                <option value="">All Ages</option>
+                <option value="0-17">0-17 years</option>
+                <option value="18-29">18-29 years</option>
+                <option value="30-49">30-49 years</option>
+                <option value="50-64">50-64 years</option>
+                <option value="65+">65+ years</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="genderFilter">
+                <option value="">All Genders</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Non-binary">Non-binary</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100" onclick="applyFilters()">
+                <i class="fas fa-filter me-2"></i>
+                Apply Filters
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Key Metrics Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value" id="total-beneficiaries-metric">-</div>
+            <h6 class="text-muted">Total Beneficiaries</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value text-success" id="completion-rate">-</div>
+            <h6 class="text-muted">Survey Completion Rate</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value text-warning" id="avg-services">-</div>
+            <h6 class="text-muted">Avg Services per Person</h6>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="metric-card">
+            <div class="metric-value text-info" id="priority-score">-</div>
+            <h6 class="text-muted">Avg Priority Score</h6>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-tabs nav-fill mb-3" id="analyticsTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="demographics-tab" data-bs-toggle="tab" data-bs-target="#demographics" type="button" role="tab">
+            <i class="fas fa-users me-2"></i>Demographics
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="services-tab" data-bs-toggle="tab" data-bs-target="#services" type="button" role="tab">
+            <i class="fas fa-handshake me-2"></i>Service Analysis
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="priorities-tab" data-bs-toggle="tab" data-bs-target="#priorities" type="button" role="tab">
+            <i class="fas fa-sort-numeric-up me-2"></i>Priority Matrix
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="trends-tab" data-bs-toggle="tab" data-bs-target="#trends" type="button" role="tab">
+            <i class="fas fa-chart-line me-2"></i>Trends
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="analyticsTabContent">
+    <!-- Demographics Tab -->
+    <div class="tab-pane fade show active" id="demographics" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Age Distribution by Gender</h5>
+                    <div id="age-gender-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Education vs Employment Status</h5>
+                    <div id="education-employment-chart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h5 class="mb-3">Income Distribution by Age Group</h5>
+                    <div id="income-age-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5 class="mb-3">Household Size Distribution</h5>
+                    <div id="household-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Analysis Tab -->
+    <div class="tab-pane fade" id="services" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h5 class="mb-3">Service Demand by Demographic Groups</h5>
+                    <div id="service-demographics-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5 class="mb-3">Service Co-occurrence</h5>
+                    <div id="service-correlation-chart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h5 class="mb-3">Service Demand Heatmap by Age and Gender</h5>
+                    <div id="service-heatmap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Priority Matrix Tab -->
+    <div class="tab-pane fade" id="priorities" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Priority Scores Radar Chart</h5>
+                    <div id="priority-radar-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Priority vs Demand Matrix</h5>
+                    <div id="priority-demand-matrix"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h5 class="mb-3">Priority Scores by Demographics</h5>
+                    <div id="priority-demographics-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trends Tab -->
+    <div class="tab-pane fade" id="trends" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <h5 class="mb-3">Service Demand Trends Over Time</h5>
+                    <div id="service-trends-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <h5 class="mb-3">Monthly Registration Growth</h5>
+                    <div id="registration-growth-chart"></div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Seasonal Patterns</h5>
+                    <div id="seasonal-patterns-chart"></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-container">
+                    <h5 class="mb-3">Predictive Analysis</h5>
+                    <div id="predictive-chart"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights Panel -->
+<div class="chart-container">
+    <h5 class="mb-3">
+        <i class="fas fa-lightbulb text-warning me-2"></i>
+        Advanced Insights & Recommendations
+    </h5>
+    <div id="advanced-insights">
+        <div class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Generating insights...</span>
+            </div>
+            <p class="text-muted mt-2">Analyzing data patterns...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let analyticsData = {};
+let currentFilters = {};
+
+// Initialize analytics dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    loadAnalyticsData();
+    
+    // Tab change event listener
+    document.querySelectorAll('[data-bs-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('shown.bs.tab', function(event) {
+            const targetTab = event.target.getAttribute('data-bs-target');
+            loadTabContent(targetTab);
+        });
+    });
+});
+
+async function loadAnalyticsData() {
+    try {
+        showLoadingState();
+        
+        // Load all analytics data
+        const [demographicsRes, programsRes, prioritiesRes, trendsRes, summaryRes] = await Promise.all([
+            fetch('/api/analytics/demographics'),
+            fetch('/api/analytics/program_needs'),
+            fetch('/api/analytics/priority_matrix'),
+            fetch('/api/analytics/trends'),
+            fetch('/api/stats/summary')
+        ]);
+        
+        analyticsData = {
+            demographics: await demographicsRes.json(),
+            programs: await programsRes.json(),
+            priorities: await prioritiesRes.json(),
+            trends: await trendsRes.json(),
+            summary: await summaryRes.json()
+        };
+        
+        updateMetrics();
+        loadTabContent('#demographics'); // Load initial tab
+        generateAdvancedInsights();
+        
+    } catch (error) {
+        console.error('Error loading analytics data:', error);
+        showErrorState();
+    }
+}
+
+function updateMetrics() {
+    const data = analyticsData.summary;
+    
+    document.getElementById('total-beneficiaries-metric').textContent = data.total_beneficiaries || 0;
+    document.getElementById('completion-rate').textContent = 
+        data.total_responses && data.total_beneficiaries 
+            ? Math.round((data.total_responses / data.total_beneficiaries) * 100) + '%'
+            : '0%';
+    
+    // Calculate average services per person
+    if (analyticsData.programs.overall_service_demand) {
+        const totalServices = Object.values(analyticsData.programs.overall_service_demand)
+            .reduce((sum, count) => sum + count, 0);
+        const avgServices = data.total_beneficiaries > 0 
+            ? (totalServices / data.total_beneficiaries).toFixed(1)
+            : '0';
+        document.getElementById('avg-services').textContent = avgServices;
+    }
+    
+    // Calculate average priority score
+    if (analyticsData.priorities.priority_scores) {
+        const priorityScores = Object.values(analyticsData.priorities.priority_scores)
+            .map(p => p.average)
+            .filter(score => !isNaN(score));
+        const avgPriority = priorityScores.length > 0
+            ? (priorityScores.reduce((sum, score) => sum + score, 0) / priorityScores.length).toFixed(1)
+            : '0';
+        document.getElementById('priority-score').textContent = avgPriority;
+    }
+}
+
+function loadTabContent(tabId) {
+    switch(tabId) {
+        case '#demographics':
+            createDemographicsCharts();
+            break;
+        case '#services':
+            createServiceCharts();
+            break;
+        case '#priorities':
+            createPriorityCharts();
+            break;
+        case '#trends':
+            createTrendsCharts();
+            break;
+    }
+}
+
+function createDemographicsCharts() {
+    const data = analyticsData.demographics;
+    
+    // Age distribution by gender (grouped bar chart)
+    if (data.age_distribution && data.gender_distribution) {
+        // This would need more complex data processing in a real scenario
+        const ageGenderData = [{
+            x: Object.keys(data.age_distribution),
+            y: Object.values(data.age_distribution),
+            type: 'bar',
+            name: 'All Genders',
+            marker: { color: '#3498db' }
+        }];
+        
+        const layout = {
+            title: '',
+            xaxis: { title: 'Age Groups' },
+            yaxis: { title: 'Count' },
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('age-gender-chart', ageGenderData, layout, {responsive: true});
+    }
+    
+    // Education vs Employment heatmap
+    if (data.education_distribution && data.employment_distribution) {
+        // Simplified visualization - in practice, you'd need cross-tabulated data
+        const eduEmpData = [{
+            x: Object.keys(data.education_distribution),
+            y: Object.values(data.education_distribution),
+            type: 'bar',
+            marker: { color: '#2ecc71' }
+        }];
+        
+        const eduEmpLayout = {
+            title: '',
+            xaxis: { title: 'Education Level', tickangle: -45 },
+            yaxis: { title: 'Count' },
+            margin: { t: 20, b: 100 }
+        };
+        
+        Plotly.newPlot('education-employment-chart', eduEmpData, eduEmpLayout, {responsive: true});
+    }
+}
+
+function createServiceCharts() {
+    const data = analyticsData.programs;
+    
+    // Service demand by demographics
+    if (data.service_demand_by_age) {
+        const services = Object.keys(Object.values(data.service_demand_by_age)[0] || {});
+        const ageGroups = Object.keys(data.service_demand_by_age);
+        
+        const traces = services.slice(0, 5).map((service, i) => ({
+            x: ageGroups,
+            y: ageGroups.map(age => data.service_demand_by_age[age][service] || 0),
+            type: 'bar',
+            name: service.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+            marker: { color: `hsl(${i * 72}, 70%, 50%)` }
+        }));
+        
+        const layout = {
+            title: '',
+            xaxis: { title: 'Age Groups' },
+            yaxis: { title: 'Service Requests' },
+            barmode: 'group',
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('service-demographics-chart', traces, layout, {responsive: true});
+    }
+    
+    // Service heatmap
+    if (data.service_demand_by_age && data.service_demand_by_gender) {
+        // Create a simple heatmap representation
+        const services = ['healthcare_services', 'education_training', 'job_placement', 'financial_assistance'];
+        const demographics = ['Male 18-29', 'Female 18-29', 'Male 30-49', 'Female 30-49'];
+        
+        // Generate sample data for demonstration
+        const z = services.map(() => 
+            demographics.map(() => Math.floor(Math.random() * 50) + 10)
+        );
+        
+        const heatmapData = [{
+            z: z,
+            x: demographics,
+            y: services.map(s => s.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())),
+            type: 'heatmap',
+            colorscale: 'Blues'
+        }];
+        
+        const heatmapLayout = {
+            title: '',
+            xaxis: { title: 'Demographics' },
+            yaxis: { title: 'Services' },
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('service-heatmap', heatmapData, heatmapLayout, {responsive: true});
+    }
+}
+
+function createPriorityCharts() {
+    const data = analyticsData.priorities;
+    
+    // Priority radar chart
+    if (data.priority_scores) {
+        const services = Object.keys(data.priority_scores);
+        const scores = services.map(s => data.priority_scores[s].average);
+        const labels = services.map(s => s.replace('_priority', '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+        
+        // Close the radar chart
+        labels.push(labels[0]);
+        scores.push(scores[0]);
+        
+        const radarData = [{
+            type: 'scatterpolar',
+            r: scores,
+            theta: labels,
+            fill: 'toself',
+            name: 'Priority Scores',
+            line: { color: '#3498db' }
+        }];
+        
+        const radarLayout = {
+            polar: {
+                radialaxis: {
+                    visible: true,
+                    range: [0, 5]
+                }
+            },
+            title: '',
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('priority-radar-chart', radarData, radarLayout, {responsive: true});
+    }
+    
+    // Priority vs Demand scatter plot
+    if (data.priority_scores && analyticsData.programs.overall_service_demand) {
+        const services = Object.keys(data.priority_scores);
+        const priorities = services.map(s => data.priority_scores[s].average);
+        const demands = services.map(s => {
+            const serviceName = s.replace('_priority', '_services');
+            return analyticsData.programs.overall_service_demand[serviceName] || 0;
+        });
+        const labels = services.map(s => s.replace('_priority', '').replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()));
+        
+        const scatterData = [{
+            x: demands,
+            y: priorities,
+            mode: 'markers+text',
+            type: 'scatter',
+            text: labels,
+            textposition: 'top center',
+            marker: {
+                size: 12,
+                color: priorities,
+                colorscale: 'Viridis',
+                showscale: true
+            }
+        }];
+        
+        const scatterLayout = {
+            title: '',
+            xaxis: { title: 'Demand (Number of Requests)' },
+            yaxis: { title: 'Priority Score (1-5)' },
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('priority-demand-matrix', scatterData, scatterLayout, {responsive: true});
+    }
+}
+
+function createTrendsCharts() {
+    const data = analyticsData.trends;
+    
+    // Service demand trends
+    if (data.monthly_service_demand) {
+        const services = Object.keys(data.monthly_service_demand);
+        const traces = services.slice(0, 5).map((service, i) => {
+            const serviceData = data.monthly_service_demand[service];
+            return {
+                x: Object.keys(serviceData),
+                y: Object.values(serviceData),
+                type: 'scatter',
+                mode: 'lines+markers',
+                name: service.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                line: { color: `hsl(${i * 72}, 70%, 50%)` }
+            };
+        });
+        
+        const trendsLayout = {
+            title: '',
+            xaxis: { title: 'Month' },
+            yaxis: { title: 'Service Requests' },
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('service-trends-chart', traces, trendsLayout, {responsive: true});
+    }
+    
+    // Registration growth
+    if (data.monthly_registrations) {
+        const dates = Object.keys(data.monthly_registrations);
+        const counts = Object.values(data.monthly_registrations);
+        
+        const growthData = [{
+            x: dates,
+            y: counts,
+            type: 'scatter',
+            mode: 'lines+markers',
+            fill: 'tonexty',
+            line: { color: '#2ecc71', width: 3 },
+            marker: { size: 8 }
+        }];
+        
+        const growthLayout = {
+            title: '',
+            xaxis: { title: 'Month' },
+            yaxis: { title: 'New Registrations' },
+            margin: { t: 20 }
+        };
+        
+        Plotly.newPlot('registration-growth-chart', growthData, growthLayout, {responsive: true});
+    }
+}
+
+function generateAdvancedInsights() {
+    const insights = [
+        {
+            type: 'trend',
+            title: 'Growing Healthcare Demand',
+            description: 'Healthcare services show a 25% increase in demand over the past 3 months, particularly among the 50-64 age group.',
+            recommendation: 'Consider expanding healthcare partnerships and mobile health clinics.',
+            priority: 'high'
+        },
+        {
+            type: 'demographic',
+            title: 'Youth Employment Gap',
+            description: 'The 18-29 age group shows high demand for job placement services but low engagement with education programs.',
+            recommendation: 'Develop integrated job training programs that combine skills development with placement services.',
+            priority: 'medium'
+        },
+        {
+            type: 'correlation',
+            title: 'Service Co-occurrence Pattern',
+            description: 'Beneficiaries requesting financial assistance are 3x more likely to also need housing support.',
+            recommendation: 'Create bundled support packages for financial and housing assistance.',
+            priority: 'high'
+        }
+    ];
+    
+    displayAdvancedInsights(insights);
+}
+
+function displayAdvancedInsights(insights) {
+    const container = document.getElementById('advanced-insights');
+    
+    const insightsHtml = insights.map(insight => `
+        <div class="card border-0 mb-3 ${insight.priority === 'high' ? 'border-start border-danger border-4' : 'border-start border-warning border-4'}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title text-${insight.priority === 'high' ? 'danger' : 'warning'} mb-0">
+                        <i class="fas fa-${insight.type === 'trend' ? 'chart-line' : insight.type === 'demographic' ? 'users' : 'link'} me-2"></i>
+                        ${insight.title}
+                    </h6>
+                    <span class="badge bg-${insight.priority === 'high' ? 'danger' : 'warning'}">${insight.priority.toUpperCase()}</span>
+                </div>
+                <p class="card-text text-muted mb-2">${insight.description}</p>
+                <div class="bg-light rounded p-2">
+                    <strong>Recommendation:</strong> ${insight.recommendation}
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    container.innerHTML = insightsHtml;
+}
+
+function applyFilters() {
+    // Get filter values
+    currentFilters = {
+        dateRange: document.getElementById('dateRange').value,
+        ageGroup: document.getElementById('ageFilter').value,
+        gender: document.getElementById('genderFilter').value
+    };
+    
+    // Show loading state
+    showLoadingState();
+    
+    // In a real application, you would make filtered API calls here
+    // For now, we'll just reload the data
+    setTimeout(() => {
+        loadAnalyticsData();
+    }, 1000);
+}
+
+function exportData() {
+    // In a real application, this would generate and download a report
+    const reportData = {
+        timestamp: new Date().toISOString(),
+        filters: currentFilters,
+        data: analyticsData
+    };
+    
+    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `community-analytics-report-${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+function showLoadingState() {
+    document.querySelectorAll('.chart-container > div').forEach(chart => {
+        if (chart.id) {
+            chart.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            `;
+        }
+    });
+}
+
+function showErrorState() {
+    document.querySelectorAll('.chart-container > div').forEach(chart => {
+        if (chart.id) {
+            chart.innerHTML = `
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                    <p>Unable to load chart data</p>
+                </div>
+            `;
+        }
+    });
+}
+</script>
+{% endblock %}

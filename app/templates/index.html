@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Community Development Center{% endblock %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white rounded p-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-hands-helping me-3"></i>
+                Welcome to Our Community Development Center
+            </h1>
+            <p class="lead mb-4">
+                We're committed to understanding and addressing the needs of our community through 
+                comprehensive data collection and analysis. Your participation helps us provide 
+                better services and support where it's needed most.
+            </p>
+            <div class="d-flex gap-3">
+                <a href="{{ url_for('main.survey') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Take Survey
+                </a>
+                <a href="{{ url_for('dashboard.dashboard_home') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    View Dashboard
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center">
+            <i class="fas fa-users display-1 opacity-75"></i>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <section class="mb-5">
+            <h2 class="h3 mb-4">
+                <i class="fas fa-bullseye text-primary me-2"></i>
+                Our Mission
+            </h2>
+            <p class="lead">
+                To create a comprehensive platform that facilitates electronic collection of community 
+                beneficiary data, analyzes program needs, and presents actionable insights through 
+                interactive visualizations.
+            </p>
+        </section>
+
+        <section class="mb-5">
+            <h2 class="h3 mb-4">
+                <i class="fas fa-cogs text-primary me-2"></i>
+                How It Works
+            </h2>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-edit fa-lg"></i>
+                            </div>
+                            <h5 class="card-title">1. Complete Survey</h5>
+                            <p class="card-text">Share your demographic information and program needs through our user-friendly survey form.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-database fa-lg"></i>
+                            </div>
+                            <h5 class="card-title">2. Data Analysis</h5>
+                            <p class="card-text">Our system analyzes the collected data to identify trends, gaps, and priority needs.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                                <i class="fas fa-chart-line fa-lg"></i>
+                            </div>
+                            <h5 class="card-title">3. Actionable Insights</h5>
+                            <p class="card-text">Interactive dashboards present clear visualizations to guide program development.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-handshake me-2"></i>
+                    Services We Analyze
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-heartbeat text-danger me-2"></i>
+                        Healthcare Services
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-graduation-cap text-primary me-2"></i>
+                        Education & Training
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-briefcase text-success me-2"></i>
+                        Job Placement
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-dollar-sign text-warning me-2"></i>
+                        Financial Assistance
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-home text-info me-2"></i>
+                        Housing Support
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-baby text-pink me-2"></i>
+                        Childcare Services
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-user-friends text-secondary me-2"></i>
+                        Elderly Care
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-brain text-purple me-2"></i>
+                        Mental Health Support
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-gavel text-dark me-2"></i>
+                        Legal Assistance
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-utensils text-orange me-2"></i>
+                        Food Assistance
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt me-2"></i>
+                    Privacy & Security
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <i class="fas fa-lock text-success me-2"></i>
+                    Your data is encrypted and secure
+                </p>
+                <p class="mb-2">
+                    <i class="fas fa-user-shield text-success me-2"></i>
+                    Personal information is confidential
+                </p>
+                <p class="mb-0">
+                    <i class="fas fa-chart-bar text-success me-2"></i>
+                    Only aggregated data is used for analysis
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="bg-light rounded p-4 mt-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h3 class="mb-3">Ready to Make a Difference?</h3>
+            <p class="mb-0">
+                Your participation helps us understand community needs better and develop 
+                targeted programs that make a real impact. The survey takes only 5-10 minutes 
+                to complete.
+            </p>
+        </div>
+        <div class="col-lg-4 text-end">
+            <a href="{{ url_for('main.survey') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right me-2"></i>
+                Start Survey Now
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+
+{% block title %}Community Survey - Community Development Center{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        border-left: 4px solid #007bff;
+    }
+    .priority-scale {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+    .priority-option {
+        text-align: center;
+        flex: 1;
+    }
+    .priority-option input[type="radio"] {
+        margin-bottom: 0.25rem;
+    }
+    .priority-option label {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    .service-checkbox {
+        margin-bottom: 0.75rem;
+    }
+    .service-checkbox .form-check-input:checked {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white text-center py-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Community Needs Assessment Survey
+                </h2>
+                <p class="mb-0 mt-2">Help us understand your needs and improve our community services</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <form id="surveyForm" method="POST" action="{{ url_for('main.submit_survey') }}">
+                    <!-- Personal Information Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-user me-2"></i>
+                            Personal Information
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="first_name" class="form-label">First Name *</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="last_name" class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="age" class="form-label">Age *</label>
+                                <input type="number" class="form-control" id="age" name="age" min="1" max="120" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="gender" class="form-label">Gender *</label>
+                                <select class="form-select" id="gender" name="gender" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Non-binary">Non-binary</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="marital_status" class="form-label">Marital Status</label>
+                                <select class="form-select" id="marital_status" name="marital_status">
+                                    <option value="">Select Status</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Widowed">Widowed</option>
+                                    <option value="Separated">Separated</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="tel" class="form-control" id="phone" name="phone">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="email" name="email">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Demographic Information Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Demographic Information
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="education_level" class="form-label">Education Level</label>
+                                <select class="form-select" id="education_level" name="education_level">
+                                    <option value="">Select Education Level</option>
+                                    <option value="No formal education">No formal education</option>
+                                    <option value="Primary school">Primary school</option>
+                                    <option value="Secondary school">Secondary school</option>
+                                    <option value="High school diploma">High school diploma</option>
+                                    <option value="Vocational training">Vocational training</option>
+                                    <option value="Some college">Some college</option>
+                                    <option value="Bachelor's degree">Bachelor's degree</option>
+                                    <option value="Master's degree">Master's degree</option>
+                                    <option value="Doctoral degree">Doctoral degree</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="employment_status" class="form-label">Employment Status</label>
+                                <select class="form-select" id="employment_status" name="employment_status">
+                                    <option value="">Select Employment Status</option>
+                                    <option value="Employed full-time">Employed full-time</option>
+                                    <option value="Employed part-time">Employed part-time</option>
+                                    <option value="Self-employed">Self-employed</option>
+                                    <option value="Unemployed">Unemployed</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Retired">Retired</option>
+                                    <option value="Unable to work">Unable to work</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="monthly_income" class="form-label">Monthly Household Income</label>
+                                <select class="form-select" id="monthly_income" name="monthly_income">
+                                    <option value="">Select Income Range</option>
+                                    <option value="Less than $500">Less than $500</option>
+                                    <option value="$500 - $1,000">$500 - $1,000</option>
+                                    <option value="$1,001 - $2,000">$1,001 - $2,000</option>
+                                    <option value="$2,001 - $3,000">$2,001 - $3,000</option>
+                                    <option value="$3,001 - $5,000">$3,001 - $5,000</option>
+                                    <option value="More than $5,000">More than $5,000</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="household_size" class="form-label">Household Size</label>
+                                <input type="number" class="form-control" id="household_size" name="household_size" min="1" max="20">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Location Information Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            Location Information
+                        </h4>
+                        
+                        <div class="mb-3">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" class="form-control" id="city" name="city">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="district" class="form-label">District/Region</label>
+                                <input type="text" class="form-control" id="district" name="district">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Program Needs Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-hands-helping me-2"></i>
+                            Program Needs Assessment
+                        </h4>
+                        <p class="text-muted mb-4">Please select all services you currently need or would benefit from:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="healthcare_services" name="healthcare_services">
+                                        <label class="form-check-label" for="healthcare_services">
+                                            <i class="fas fa-heartbeat text-danger me-2"></i>Healthcare Services
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="education_training" name="education_training">
+                                        <label class="form-check-label" for="education_training">
+                                            <i class="fas fa-graduation-cap text-primary me-2"></i>Education & Training
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="job_placement" name="job_placement">
+                                        <label class="form-check-label" for="job_placement">
+                                            <i class="fas fa-briefcase text-success me-2"></i>Job Placement
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="financial_assistance" name="financial_assistance">
+                                        <label class="form-check-label" for="financial_assistance">
+                                            <i class="fas fa-dollar-sign text-warning me-2"></i>Financial Assistance
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="housing_support" name="housing_support">
+                                        <label class="form-check-label" for="housing_support">
+                                            <i class="fas fa-home text-info me-2"></i>Housing Support
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="childcare_services" name="childcare_services">
+                                        <label class="form-check-label" for="childcare_services">
+                                            <i class="fas fa-baby text-pink me-2"></i>Childcare Services
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="elderly_care" name="elderly_care">
+                                        <label class="form-check-label" for="elderly_care">
+                                            <i class="fas fa-user-friends text-secondary me-2"></i>Elderly Care
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mental_health_support" name="mental_health_support">
+                                        <label class="form-check-label" for="mental_health_support">
+                                            <i class="fas fa-brain text-purple me-2"></i>Mental Health Support
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="legal_assistance" name="legal_assistance">
+                                        <label class="form-check-label" for="legal_assistance">
+                                            <i class="fas fa-gavel text-dark me-2"></i>Legal Assistance
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="service-checkbox">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="food_assistance" name="food_assistance">
+                                        <label class="form-check-label" for="food_assistance">
+                                            <i class="fas fa-utensils text-orange me-2"></i>Food Assistance
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Priority Rankings Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-sort-numeric-up me-2"></i>
+                            Priority Rankings
+                        </h4>
+                        <p class="text-muted mb-4">Rate the importance of these services for you (1 = Not Important, 5 = Very Important):</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Healthcare Services</label>
+                                    <div class="priority-scale">
+                                        <div class="priority-option">
+                                            <input type="radio" name="healthcare_priority" value="1" id="healthcare_1">
+                                            <label for="healthcare_1">1<br><small>Not Important</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="healthcare_priority" value="2" id="healthcare_2">
+                                            <label for="healthcare_2">2</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="healthcare_priority" value="3" id="healthcare_3">
+                                            <label for="healthcare_3">3<br><small>Neutral</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="healthcare_priority" value="4" id="healthcare_4">
+                                            <label for="healthcare_4">4</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="healthcare_priority" value="5" id="healthcare_5">
+                                            <label for="healthcare_5">5<br><small>Very Important</small></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Education & Training</label>
+                                    <div class="priority-scale">
+                                        <div class="priority-option">
+                                            <input type="radio" name="education_priority" value="1" id="education_1">
+                                            <label for="education_1">1<br><small>Not Important</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="education_priority" value="2" id="education_2">
+                                            <label for="education_2">2</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="education_priority" value="3" id="education_3">
+                                            <label for="education_3">3<br><small>Neutral</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="education_priority" value="4" id="education_4">
+                                            <label for="education_4">4</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="education_priority" value="5" id="education_5">
+                                            <label for="education_5">5<br><small>Very Important</small></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Job Placement</label>
+                                    <div class="priority-scale">
+                                        <div class="priority-option">
+                                            <input type="radio" name="job_priority" value="1" id="job_1">
+                                            <label for="job_1">1<br><small>Not Important</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="job_priority" value="2" id="job_2">
+                                            <label for="job_2">2</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="job_priority" value="3" id="job_3">
+                                            <label for="job_3">3<br><small>Neutral</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="job_priority" value="4" id="job_4">
+                                            <label for="job_4">4</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="job_priority" value="5" id="job_5">
+                                            <label for="job_5">5<br><small>Very Important</small></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Financial Assistance</label>
+                                    <div class="priority-scale">
+                                        <div class="priority-option">
+                                            <input type="radio" name="financial_priority" value="1" id="financial_1">
+                                            <label for="financial_1">1<br><small>Not Important</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="financial_priority" value="2" id="financial_2">
+                                            <label for="financial_2">2</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="financial_priority" value="3" id="financial_3">
+                                            <label for="financial_3">3<br><small>Neutral</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="financial_priority" value="4" id="financial_4">
+                                            <label for="financial_4">4</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="financial_priority" value="5" id="financial_5">
+                                            <label for="financial_5">5<br><small>Very Important</small></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-4">
+                                    <label class="form-label fw-bold">Housing Support</label>
+                                    <div class="priority-scale">
+                                        <div class="priority-option">
+                                            <input type="radio" name="housing_priority" value="1" id="housing_1">
+                                            <label for="housing_1">1<br><small>Not Important</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="housing_priority" value="2" id="housing_2">
+                                            <label for="housing_2">2</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="housing_priority" value="3" id="housing_3">
+                                            <label for="housing_3">3<br><small>Neutral</small></label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="housing_priority" value="4" id="housing_4">
+                                            <label for="housing_4">4</label>
+                                        </div>
+                                        <div class="priority-option">
+                                            <input type="radio" name="housing_priority" value="5" id="housing_5">
+                                            <label for="housing_5">5<br><small>Very Important</small></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information Section -->
+                    <div class="form-section">
+                        <h4 class="text-primary mb-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Additional Information
+                        </h4>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="urgency_level" class="form-label">How urgent are your needs?</label>
+                                <select class="form-select" id="urgency_level" name="urgency_level">
+                                    <option value="">Select Urgency Level</option>
+                                    <option value="Low">Low - Can wait several months</option>
+                                    <option value="Medium">Medium - Needed within 1-3 months</option>
+                                    <option value="High">High - Needed within 1 month</option>
+                                    <option value="Critical">Critical - Immediate assistance needed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="preferred_contact_method" class="form-label">Preferred Contact Method</label>
+                                <select class="form-select" id="preferred_contact_method" name="preferred_contact_method">
+                                    <option value="">Select Contact Method</option>
+                                    <option value="Phone">Phone</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Text message">Text message</option>
+                                    <option value="Mail">Mail</option>
+                                    <option value="In person">In person</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="language_support" class="form-label">Language Support Needed</label>
+                                <input type="text" class="form-control" id="language_support" name="language_support" placeholder="e.g., Spanish, French, Sign Language">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    <input class="form-check-input" type="checkbox" id="mobility_assistance" name="mobility_assistance">
+                                    <label class="form-check-label" for="mobility_assistance">
+                                        I need mobility assistance or accommodations
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="other_needs" class="form-label">Other Needs or Comments</label>
+                            <textarea class="form-control" id="other_needs" name="other_needs" rows="3" placeholder="Please describe any other services you need or additional comments..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Section -->
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5">
+                            <i class="fas fa-paper-plane me-2"></i>
+                            Submit Survey
+                        </button>
+                        <p class="text-muted mt-3 mb-0">
+                            <i class="fas fa-lock me-1"></i>
+                            Your information is secure and confidential
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('surveyForm').addEventListener('submit', function(e) {
+    // Basic form validation
+    const requiredFields = ['first_name', 'last_name', 'age', 'gender'];
+    let isValid = true;
+    
+    requiredFields.forEach(function(fieldName) {
+        const field = document.getElementById(fieldName);
+        if (!field.value.trim()) {
+            field.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            field.classList.remove('is-invalid');
+        }
+    });
+    
+    if (!isValid) {
+        e.preventDefault();
+        alert('Please fill in all required fields.');
+        return false;
+    }
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+    submitBtn.disabled = true;
+});
+
+// Add form validation feedback
+document.querySelectorAll('input[required], select[required]').forEach(function(field) {
+    field.addEventListener('blur', function() {
+        if (this.value.trim()) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+});
+</script>
+{% endblock %}
