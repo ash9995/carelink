@@ -1,0 +1,549 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Community Development Center{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .stat-card.success {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    .stat-card.warning {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    .stat-card.info {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+    }
+    .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 200px;
+    }
+    .insight-card {
+        border-left: 4px solid #007bff;
+        background: #f8f9fa;
+        border-radius: 0 10px 10px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5">
+        <i class="fas fa-chart-bar text-primary me-3"></i>
+        Community Dashboard
+    </h1>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary" onclick="refreshData()">
+            <i class="fas fa-sync-alt me-1"></i>
+            Refresh
+        </button>
+        <a href="{{ url_for('dashboard.analytics_dashboard') }}" class="btn btn-primary">
+            <i class="fas fa-analytics me-1"></i>
+            Advanced Analytics
+        </a>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Total Beneficiaries</h6>
+                    <h3 class="mb-0" id="total-beneficiaries">-</h3>
+                </div>
+                <i class="fas fa-users fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Survey Responses</h6>
+                    <h3 class="mb-0" id="total-responses">-</h3>
+                </div>
+                <i class="fas fa-clipboard-list fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Active Programs</h6>
+                    <h3 class="mb-0">10</h3>
+                </div>
+                <i class="fas fa-handshake fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">Data Points</h6>
+                    <h3 class="mb-0" id="data-points">-</h3>
+                </div>
+                <i class="fas fa-database fa-2x opacity-75"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Charts Row -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-chart-pie text-primary me-2"></i>
+                Age Distribution
+            </h5>
+            <div id="age-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-chart-bar text-success me-2"></i>
+                Gender Distribution
+            </h5>
+            <div id="gender-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-hands-helping text-info me-2"></i>
+                Service Demand Overview
+            </h5>
+            <div id="service-demand-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-info" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                Urgency Levels
+            </h5>
+            <div id="urgency-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-lightbulb text-warning me-2"></i>
+                Key Insights
+            </h5>
+            <div id="insights-container">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading insights...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-chart-line text-primary me-2"></i>
+                Registration Trends
+            </h5>
+            <div id="trends-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <h5 class="mb-3">
+                <i class="fas fa-graduation-cap text-success me-2"></i>
+                Education Levels
+            </h5>
+            <div id="education-chart">
+                <div class="loading-spinner">
+                    <div class="spinner-border text-success" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let dashboardData = {};
+
+// Load all dashboard data
+async function loadDashboardData() {
+    try {
+        // Load summary statistics
+        const summaryResponse = await fetch('/api/stats/summary');
+        const summaryData = await summaryResponse.json();
+        updateSummaryStats(summaryData);
+        
+        // Load demographics data
+        const demographicsResponse = await fetch('/api/analytics/demographics');
+        const demographicsData = await demographicsResponse.json();
+        
+        // Load program needs data
+        const programResponse = await fetch('/api/analytics/program_needs');
+        const programData = await programResponse.json();
+        
+        // Load trends data
+        const trendsResponse = await fetch('/api/analytics/trends');
+        const trendsData = await trendsResponse.json();
+        
+        // Store data globally
+        dashboardData = {
+            summary: summaryData,
+            demographics: demographicsData,
+            programs: programData,
+            trends: trendsData
+        };
+        
+        // Create charts
+        createDemographicsCharts(demographicsData);
+        createProgramCharts(programData);
+        createTrendsCharts(trendsData);
+        
+        // Load insights
+        loadInsights();
+        
+    } catch (error) {
+        console.error('Error loading dashboard data:', error);
+        showErrorMessage('Failed to load dashboard data. Please try refreshing the page.');
+    }
+}
+
+function updateSummaryStats(data) {
+    document.getElementById('total-beneficiaries').textContent = data.total_beneficiaries || 0;
+    document.getElementById('total-responses').textContent = data.total_responses || 0;
+    document.getElementById('data-points').textContent = (data.total_beneficiaries * 15) || 0;
+}
+
+function createDemographicsCharts(data) {
+    // Age distribution pie chart
+    if (data.age_distribution) {
+        const ageData = [{
+            values: Object.values(data.age_distribution),
+            labels: Object.keys(data.age_distribution),
+            type: 'pie',
+            hole: 0.3,
+            marker: {
+                colors: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7']
+            }
+        }];
+        
+        const ageLayout = {
+            showlegend: true,
+            margin: { t: 0, b: 0, l: 0, r: 0 },
+            height: 300
+        };
+        
+        Plotly.newPlot('age-chart', ageData, ageLayout, {responsive: true});
+    }
+    
+    // Gender distribution bar chart
+    if (data.gender_distribution) {
+        const genderData = [{
+            x: Object.keys(data.gender_distribution),
+            y: Object.values(data.gender_distribution),
+            type: 'bar',
+            marker: {
+                color: ['#3498db', '#e74c3c', '#9b59b6', '#95a5a6']
+            }
+        }];
+        
+        const genderLayout = {
+            margin: { t: 20, b: 50, l: 40, r: 20 },
+            height: 300,
+            xaxis: { title: 'Gender' },
+            yaxis: { title: 'Count' }
+        };
+        
+        Plotly.newPlot('gender-chart', genderData, genderLayout, {responsive: true});
+    }
+    
+    // Education distribution
+    if (data.education_distribution) {
+        const eduData = [{
+            x: Object.values(data.education_distribution),
+            y: Object.keys(data.education_distribution),
+            type: 'bar',
+            orientation: 'h',
+            marker: {
+                color: '#2ecc71'
+            }
+        }];
+        
+        const eduLayout = {
+            margin: { t: 20, b: 40, l: 150, r: 20 },
+            height: 300,
+            xaxis: { title: 'Count' },
+            yaxis: { title: 'Education Level' }
+        };
+        
+        Plotly.newPlot('education-chart', eduData, eduLayout, {responsive: true});
+    }
+}
+
+function createProgramCharts(data) {
+    // Service demand chart
+    if (data.overall_service_demand) {
+        const services = Object.keys(data.overall_service_demand).map(s => 
+            s.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+        );
+        const demands = Object.values(data.overall_service_demand);
+        
+        const serviceData = [{
+            x: services,
+            y: demands,
+            type: 'bar',
+            marker: {
+                color: demands.map((_, i) => `hsl(${i * 36}, 70%, 50%)`)
+            }
+        }];
+        
+        const serviceLayout = {
+            margin: { t: 20, b: 80, l: 40, r: 20 },
+            height: 400,
+            xaxis: { 
+                title: 'Services',
+                tickangle: -45
+            },
+            yaxis: { title: 'Number of Requests' }
+        };
+        
+        Plotly.newPlot('service-demand-chart', serviceData, serviceLayout, {responsive: true});
+    }
+    
+    // Urgency distribution
+    if (data.urgency_distribution) {
+        const urgencyData = [{
+            values: Object.values(data.urgency_distribution),
+            labels: Object.keys(data.urgency_distribution),
+            type: 'pie',
+            marker: {
+                colors: ['#27ae60', '#f39c12', '#e67e22', '#e74c3c']
+            }
+        }];
+        
+        const urgencyLayout = {
+            showlegend: true,
+            margin: { t: 0, b: 0, l: 0, r: 0 },
+            height: 300
+        };
+        
+        Plotly.newPlot('urgency-chart', urgencyData, urgencyLayout, {responsive: true});
+    }
+}
+
+function createTrendsCharts(data) {
+    // Registration trends
+    if (data.monthly_registrations) {
+        const dates = Object.keys(data.monthly_registrations);
+        const counts = Object.values(data.monthly_registrations);
+        
+        const trendsData = [{
+            x: dates,
+            y: counts,
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: { color: '#3498db', width: 3 },
+            marker: { size: 8 }
+        }];
+        
+        const trendsLayout = {
+            margin: { t: 20, b: 50, l: 40, r: 20 },
+            height: 300,
+            xaxis: { title: 'Month' },
+            yaxis: { title: 'Registrations' }
+        };
+        
+        Plotly.newPlot('trends-chart', trendsData, trendsLayout, {responsive: true});
+    }
+}
+
+async function loadInsights() {
+    try {
+        const response = await fetch('/api/analytics/program_needs');
+        const data = await response.json();
+        
+        // Generate insights based on data
+        const insights = generateInsights(data);
+        displayInsights(insights);
+        
+    } catch (error) {
+        console.error('Error loading insights:', error);
+        document.getElementById('insights-container').innerHTML = 
+            '<p class="text-muted">Unable to load insights at this time.</p>';
+    }
+}
+
+function generateInsights(data) {
+    const insights = [];
+    
+    if (data.overall_service_demand) {
+        // Find top 3 services
+        const sortedServices = Object.entries(data.overall_service_demand)
+            .sort(([,a], [,b]) => b - a)
+            .slice(0, 3);
+        
+        if (sortedServices.length > 0) {
+            const topService = sortedServices[0][0].replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            insights.push({
+                type: 'high_demand',
+                title: 'Most Requested Service',
+                description: `${topService} is the most requested service with ${sortedServices[0][1]} requests.`,
+                icon: 'fas fa-arrow-up',
+                color: 'success'
+            });
+        }
+    }
+    
+    if (data.urgency_distribution) {
+        const critical = data.urgency_distribution['Critical'] || 0;
+        const high = data.urgency_distribution['High'] || 0;
+        const urgent = critical + high;
+        
+        if (urgent > 0) {
+            insights.push({
+                type: 'urgent_needs',
+                title: 'Urgent Assistance Needed',
+                description: `${urgent} beneficiaries need immediate or high-priority assistance.`,
+                icon: 'fas fa-exclamation-triangle',
+                color: 'warning'
+            });
+        }
+    }
+    
+    // Add demographic insights
+    if (dashboardData.demographics && dashboardData.demographics.age_distribution) {
+        const ageGroups = dashboardData.demographics.age_distribution;
+        const dominantAge = Object.entries(ageGroups).reduce((a, b) => ageGroups[a[0]] > ageGroups[b[0]] ? a : b);
+        
+        insights.push({
+            type: 'demographic_pattern',
+            title: 'Primary Age Group',
+            description: `The ${dominantAge[0]} age group represents the largest segment of beneficiaries (${dominantAge[1]} individuals).`,
+            icon: 'fas fa-users',
+            color: 'info'
+        });
+    }
+    
+    return insights;
+}
+
+function displayInsights(insights) {
+    const container = document.getElementById('insights-container');
+    
+    if (insights.length === 0) {
+        container.innerHTML = '<p class="text-muted">No insights available yet. More data needed for analysis.</p>';
+        return;
+    }
+    
+    const insightsHtml = insights.map(insight => `
+        <div class="insight-card card border-0 mb-3">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="me-3">
+                        <i class="${insight.icon} text-${insight.color} fa-lg"></i>
+                    </div>
+                    <div>
+                        <h6 class="card-title text-${insight.color} mb-1">${insight.title}</h6>
+                        <p class="card-text mb-0">${insight.description}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    
+    container.innerHTML = insightsHtml;
+}
+
+function refreshData() {
+    // Show loading state
+    document.querySelectorAll('.loading-spinner').forEach(spinner => {
+        spinner.style.display = 'flex';
+    });
+    
+    // Reload data
+    loadDashboardData();
+}
+
+function showErrorMessage(message) {
+    const alertHtml = `
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+    
+    document.querySelector('main').insertAdjacentHTML('afterbegin', alertHtml);
+}
+
+// Load data when page loads
+document.addEventListener('DOMContentLoaded', loadDashboardData);
+</script>
+{% endblock %}
